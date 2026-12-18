@@ -1,0 +1,256 @@
+@font-face {
+  font-family: "Silkscreen";
+  src: url("./silkscreen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("./space-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --green: #4eff00;
+  --ink: #092611;
+  --mono: "Space Mono", monospace;
+  --display: "Silkscreen", monospace;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--green);
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+.shell {
+  width: min(1440px, 100%);
+  min-height: 100svh;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #09261140;
+  animation: header-arrive .65s var(--ease-out) both;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 clamp(16px, 1.9vw, 24px)/1 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  position: relative;
+  width: 22px;
+  aspect-ratio: 1;
+  background: var(--ink);
+}
+
+.brand-icon::before {
+  position: absolute;
+  inset: 4px;
+  background:
+    linear-gradient(var(--green), var(--green)) center / 4px 100% no-repeat,
+    linear-gradient(var(--green), var(--green)) center / 100% 4px no-repeat;
+  content: "";
+}
+
+.domain, .site-footer {
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  padding: 32px 0 42px;
+  text-align: center;
+}
+
+.artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(238px, 46svh, 414px);
+  max-width: 100%;
+  aspect-ratio: 1.23;
+  isolation: isolate;
+  transition: transform .35s var(--ease-out);
+}
+
+.artwork::before,
+.artwork::after {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  background: #1d7b15;
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  animation: pixel-burst 1.25s var(--ease-out) backwards;
+}
+
+.artwork::before {
+  top: 25%;
+  left: 18%;
+  box-shadow: 19px 23px #1d7b1566, -17px 15px #1d7b1599;
+  --burst-x: -36px;
+  --burst-y: -28px;
+  animation-delay: .38s;
+}
+
+.artwork::after {
+  right: 19%;
+  bottom: 25%;
+  box-shadow: -18px -19px #1d7b1566, 15px -11px #1d7b1599;
+  --burst-x: 35px;
+  --burst-y: 23px;
+  animation-delay: .52s;
+}
+
+.artwork img {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: clover-arrive .8s var(--ease-out) both, clover-float 3.8s .8s ease-in-out;
+}
+
+h1 {
+  position: relative;
+  margin: 2px 0 clamp(22px, 3.2vw, 34px);
+  font: 700 clamp(27px, 8.3vw, 108px)/.92 var(--display);
+  text-transform: uppercase;
+}
+
+h1 span {
+  display: inline-block;
+  animation: reveal .65s .34s var(--ease-out) both;
+}
+
+h1 span + span { animation-delay: .46s; }
+
+.community {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--green);
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: uppercase;
+  animation: reveal .65s .72s var(--ease-out) backwards;
+  transition: transform .2s var(--ease-out), background-color .2s, color .2s;
+}
+
+.community:hover {
+  transform: translateY(-3px);
+  background: var(--green);
+  color: var(--ink);
+}
+
+.community:active {
+  transform: translateY(1px) scale(.97);
+}
+
+.community:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.roblox-icon {
+  width: 13px;
+  height: 13px;
+  border: 4px solid currentColor;
+  transform: rotate(13deg);
+  flex: none;
+}
+
+.arrow {
+  width: 12px;
+  height: 12px;
+  margin-left: 5px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  background: linear-gradient(135deg, transparent 44%, currentColor 44% 56%, transparent 56%) bottom left / 100% 100% no-repeat;
+  transition: transform .2s var(--ease-out);
+}
+
+.community:hover .arrow { transform: translate(2px, -2px); }
+
+.site-footer {
+  text-align: center;
+  animation: reveal .6s .9s var(--ease-out) both;
+}
+
+@media (hover: hover) {
+  .artwork:hover { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes clover-arrive {
+  0% { opacity: 0; transform: translateY(20px) scale(.82) rotate(7deg); }
+  72% { opacity: 1; transform: translateY(-5px) scale(1.035) rotate(-2deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes clover-float {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-11px) rotate(-2deg); }
+}
+
+@keyframes pixel-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  27% { opacity: .68; }
+  100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) scale(.8); }
+}
+
+@keyframes header-arrive {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .artwork:hover,
+  .community:hover,
+  .community:active,
+  .community:hover .arrow {
+    transform: none;
+  }
+}
