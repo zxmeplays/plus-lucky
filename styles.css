@@ -1,3 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap");
+
+.hero h1 {
+  font-family: "Pixelify Sans", var(--display);
+}
+
 @font-face {
   font-family: "Silkscreen";
   src: url("./assets/silkscreen-700.woff2") format("woff2");
