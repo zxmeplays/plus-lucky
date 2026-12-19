@@ -13,6 +13,9 @@
   <link rel="icon" href="./clover.png" type="image/png">
   <link rel="preload" href="./silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css?v=2">
+<style>
+#studio-feed[hidden]{display:none!important}#studio-feed{width:min(100%,920px);margin:28px auto 40px;padding:0 16px;color:#092611;text-align:left}#studio-title{font:700 clamp(28px,5vw,48px)/1.1 'Pixelify Sans',Silkscreen,monospace;margin:0 0 20px}#studio-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.studio-post{border:2px solid #092611;border-radius:12px;background:rgba(255,255,255,.23);padding:20px;overflow-wrap:anywhere;box-shadow:4px 4px 0 #092611}.studio-post h3{font-size:24px;line-height:1.2;margin:10px 0}.studio-post p{white-space:pre-wrap;line-height:1.6;font-size:15px}.studio-post .studio-type{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.studio-post img,.studio-post video{width:100%;max-height:420px;object-fit:contain;background:#102511;border-radius:7px;display:block;margin-top:14px}.studio-post a{display:inline-block;margin-top:14px;color:#092611;font-weight:bold;text-decoration:underline}.studio-clock{font:700 clamp(19px,4vw,28px)/1.25 'Pixelify Sans',monospace;background:#092611;color:#4eff00;padding:12px;border-radius:5px;margin:12px 0}.studio-date{font-size:12px}
+</style>
 </head>
 <body>
   <div class="shell">
@@ -39,6 +42,10 @@
         </a>
       </div>
     </main>
+    <section id="studio-feed" hidden aria-labelledby="studio-title">
+      <h2 id="studio-title">Studio updates</h2>
+      <div id="studio-posts"></div>
+    </section>
 
 
     <footer class="site-footer">
@@ -49,6 +56,18 @@
       </div>
     </footer>
   </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script>
+(()=>{if(!window.supabase)return;
+const db = supabase.createClient('https://rnnuttphhgbnwuzodjne.supabase.co','sb_publishable_84wFB3cP5sLsZUKVyKpPeg_sSV0inLr',{auth:{persistSession:false,detectSessionInUrl:false}});
+const section=document.getElementById('studio-feed'), list=document.getElementById('studio-posts'), kinds={announcement:'Announcement',sneak_peek:'Sneak peek',countdown:'Countdown',game:'Game'};
+let clocks=[],signature='',lastRefresh=0,loading=false;
+function add(parent,tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;parent.append(el);return el}
+function tick(){for(const {node,target} of clocks){let seconds=Math.max(0,Math.ceil((target-Date.now())/1000));const days=Math.floor(seconds/86400);seconds%=86400;const hours=Math.floor(seconds/3600);seconds%=3600;const mins=Math.floor(seconds/60);const secs=seconds%60;node.textContent=target<=Date.now()?'The countdown has ended.':days+'d '+String(hours).padStart(2,'0')+'h '+String(mins).padStart(2,'0')+'m '+String(secs).padStart(2,'0')+'s'}}
+async function refresh(){if(loading)return;loading=true;try{const {data,error}=await db.from('studio_posts').select('id,kind,title,body,media_path,media_type,link_url,target_at,created_at,updated_at').eq('published',true).order('created_at',{ascending:false}).limit(50);if(error)throw error;const next=JSON.stringify(data);if(next===signature&&Date.now()-lastRefresh<240000)return;const fragment=document.createDocumentFragment(),newClocks=[];for(const p of data){const card=add(fragment,'article','studio-post');add(card,'div','studio-type',kinds[p.kind]||'Update');add(card,'h3','',p.title);if(p.body)add(card,'p','',p.body);if(p.kind==='countdown'&&p.target_at){const target=Date.parse(p.target_at);if(Number.isFinite(target)){newClocks.push({node:add(card,'div','studio-clock'),target});add(card,'div','studio-date',new Date(target).toLocaleString())}}if(p.media_path){const {data:media}=await db.storage.from('studio-media').createSignedUrl(p.media_path,600);if(media?.signedUrl){const el=add(card,p.media_type==='video'?'video':'img');el.src=media.signedUrl;if(p.media_type==='video'){el.controls=true;el.preload='metadata';el.playsInline=true}else{el.alt=p.title;el.loading='lazy'}}}if(p.link_url){try{const url=new URL(p.link_url);if(url.protocol==='https:'){const a=add(card,'a','',p.kind==='game'?'View game':'Learn more');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'}}catch{}}}list.replaceChildren(fragment);clocks=newClocks;section.hidden=!data.length;signature=next;lastRefresh=Date.now();tick()}catch(e){console.warn('Studio updates unavailable',e.message)}finally{loading=false}}
+refresh();setInterval(refresh,60000);setInterval(tick,1000);
+})();
+</script>
 </body>
 </html>
 
